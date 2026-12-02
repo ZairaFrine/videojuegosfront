@@ -1,328 +1,118 @@
 <h1>Catálogo de videojuegos</h1>
 
-<!-- ==========================================
-     FORMULARIO
-     ========================================== -->
-
 @if (idVideojuegoEditar === null) {
-
-<h2>Nuevo videojuego</h2>
-
+  <h2>Nuevo videojuego</h2>
 } @else {
-
-<h2>Editar videojuego</h2>
-
+  <h2>Editar videojuego</h2>
 }
 
 <form [formGroup]="formularioVideojuego" (ngSubmit)="guardarVideojuego()">
-    <!-- ======================================
-         NOMBRE
-         ====================================== -->
-
     <div>
-        <label> Nombre: </label>
-
-        <input type="text" formControlName="nombre" />
-
-        @if ( formularioVideojuego.controls.nombre.invalid && formularioVideojuego.controls.nombre.touched ) {
-
+      <label> Nombre: </label>
+      <input type="text" formControlName="nombre" />
+      @if ( formularioVideojuego.controls.nombre.invalid && formularioVideojuego.controls.nombre.touched ) {
         <p>El nombre es obligatorio.</p>
-
-        }
+      }
     </div>
-
-    <br />
-
-    <!-- ======================================
-         DESCRIPCIÓN
-         ====================================== -->
 
     <div>
-        <label> Descripción: </label>
-
-        <br />
-
-        <textarea formControlName="descripcion" rows="4" cols="40"></textarea>
+      <label> Descripción: </label>
+      <textarea formControlName="descripcion" rows="4" cols="40"></textarea>
     </div>
-
-    <br />
-
-    <!-- ======================================
-         FECHA DE LANZAMIENTO
-         ====================================== -->
 
     <div>
-        <label> Fecha de lanzamiento: </label>
-
-        <input type="date" formControlName="lanzamiento" />
+      <label> Fecha de lanzamiento: </label>
+      <input type="date" formControlName="lanzamiento" />
     </div>
-
-    <br /><br />
-
-    <!-- ======================================
-         CATEGORÍAS
-         ====================================== -->
 
     <fieldset>
         <legend>Categorías</legend>
-
         @for ( categoria of categorias; track categoria.idCat ) {
-
         <div>
-            <label>
-                <input
-                    type="checkbox"
-                    [checked]="
-                            categoriaSeleccionada(
-                                categoria.idCat
-                            )
-                        "
-                    [disabled]="
-                            !categoria.actvCat
-                            &&
-                            !categoriaSeleccionada(
-                                categoria.idCat
-                            )
-                        "
-                    (change)="
-                            seleccionarCategoria(
-                                categoria.idCat,
-                                $any($event.target).checked
-                            )
-                        "
-                />
-
-                {{ categoria.nmCat }} @if (!categoria.actvCat) {
-
-                <span> (Inactiva) </span>
-
-                }
-            </label>
+          <label>
+            <input
+              type="checkbox"
+              [checked]="categoriaSeleccionada(categoria.idCat) "
+              [disabled]="!categoria.actvCat && !categoriaSeleccionada( categoria.idCat ) "
+              (change)="seleccionarCategoria(categoria.idCat,$any($event.target).checked) "
+            />
+            {{ categoria.nmCat }} @if (!categoria.actvCat) { <span> (Inactiva) </span> }
+          </label>
         </div>
-
         } @empty {
-
-        <p>No existen categorías registradas.</p>
-
+          <p>No existen categorías registradas.</p>
         }
     </fieldset>
-
-    <br />
-
-    <!-- ======================================
-         PLATAFORMAS
-         ====================================== -->
 
     <fieldset>
         <legend>Plataformas</legend>
-
         @for ( plataforma of plataformas; track plataforma.idPlat ) {
-
         <div>
-            <label>
-                <input
-                    type="checkbox"
-                    [checked]="
-                            plataformaSeleccionada(
-                                plataforma.idPlat
-                            )
-                        "
-                    [disabled]="
-                            !plataforma.actvPlat
-                            &&
-                            !plataformaSeleccionada(
-                                plataforma.idPlat
-                            )
-                        "
-                    (change)="
-                            seleccionarPlataforma(
-                                plataforma.idPlat,
-                                $any($event.target).checked
-                            )
-                        "
-                />
-
-                {{ plataforma.nmPlat }} @if (!plataforma.actvPlat) {
-
-                <span> (Inactiva) </span>
-
-                }
-            </label>
+          <label>
+            <input
+              type="checkbox"
+              [checked]=" plataformaSeleccionada(plataforma.idPlat) "
+              [disabled]="!plataforma.actvPlat && !plataformaSeleccionada(plataforma.idPlat)"
+              (change)=" seleccionarPlataforma(plataforma.idPlat,$any($event.target).checked)"
+            />
+            {{ plataforma.nmPlat }} @if (!plataforma.actvPlat) { <span> (Inactiva) </span> }
+          </label>
         </div>
-
         } @empty {
-
         <p>No existen plataformas registradas.</p>
-
         }
     </fieldset>
-
-    <br /><br />
-
-    <!-- ======================================
-         BOTONES
-         ====================================== -->
-
-    <!-- MODO CREAR -->
-
-    @if (idVideojuegoEditar === null) {
-
     <button type="submit" [disabled]="formularioVideojuego.invalid">Guardar</button>
-
-    }
-
-    <!-- MODO EDITAR -->
-
-    @if (idVideojuegoEditar !== null) {
-
-    <button type="submit" [disabled]="formularioVideojuego.invalid">Actualizar</button>
-
-    }
 </form>
 
-<br /><br />
 
-<!-- ==========================================
-     MENSAJES
-     ========================================== -->
-
-@if (mensaje) {
-
-<p>{{ mensaje }}</p>
-
-} @if (error) {
-
-<p>{{ error }}</p>
-
-} @if (cargando) {
-
-<p>Cargando videojuegos...</p>
-
-}
-
-<br /><br />
-
-<!-- ==========================================
-     LISTADO
-     ========================================== -->
+@if (mensaje) { <p>{{ mensaje }}</p> }
+@if (error) { <p>{{ error }}</p> }
+@if (cargando) { <p>Cargando videojuegos...</p> }
 
 @if (!cargando && !error) {
 
-<h2>Videojuegos encontrados: {{ videojuegos.length }}</h2>
+  <h2>Videojuegos: {{ videojuegos.length }}</h2>
 
-<table border="1" cellpadding="8">
+  <table border="1" cellpadding="8">
     <thead>
-        <tr>
-            <th>ID</th>
-
-            <th>Nombre</th>
-
-            <th>Descripción</th>
-
-            <th>Lanzamiento</th>
-
-            <th>Categorías</th>
-
-            <th>Plataformas</th>
-
-            <th>Estado</th>
-
-            <th>Acciones</th>
-        </tr>
+      <tr>
+        <th>ID</th>
+        <th>Nombre</th>
+        <th>Descripción</th>
+        <th>Lanzamiento</th>
+        <th>Categorías</th>
+        <th>Plataformas</th>
+        <th>Estado</th>
+        <th>Acciones</th>
+      </tr>
     </thead>
 
     <tbody>
-        @for ( videojuego of videojuegos; track videojuego.ID ) {
-
+      @for ( videojuego of videojuegos; track videojuego.ID ) {
         <tr>
-            <!-- ID -->
-
-            <td>{{ videojuego.ID }}</td>
-
-            <!-- NOMBRE -->
-
-            <td>{{ videojuego.Nombre }}</td>
-
-            <!-- DESCRIPCIÓN -->
-
-            <td>{{ videojuego['Descripción'] }}</td>
-
-            <!-- LANZAMIENTO -->
-
-            <td>{{ videojuego.Lanzamiento }}</td>
-
-            <!-- CATEGORÍAS -->
-
-            <td>{{ videojuego.categorias }}</td>
-
-            <!-- PLATAFORMAS -->
-
-            <td>{{ videojuego.plataformas }}</td>
-
-            <!-- ESTADO -->
-
-            <td>@if (videojuego.Activo) { Activo } @else { Inactivo }</td>
-
-            <!-- ACCIONES -->
-
-            <td>
-                <!-- EDITAR -->
-
-                <button
-                    type="button"
-                    (click)="
-                                editarVideojuego(
-                                    videojuego
-                                )
-                            "
-                >
-                    Editar
-                </button>
-
-                <!-- DESACTIVAR -->
-
-                @if (videojuego.Activo) {
-
-                <button
-                    type="button"
-                    (click)="
-                                    desactivarVideojuego(
-                                        videojuego.ID
-                                    )
-                                "
-                >
-                    Desactivar
-                </button>
-
-                }
-
-                <!-- ACTIVAR -->
-
-                @if (!videojuego.Activo) {
-
-                <button
-                    type="button"
-                    (click)="
-                                    activarVideojuego(
-                                        videojuego.ID
-                                    )
-                                "
-                >
-                    Activar
-                </button>
-
-                }
-            </td>
+          <td>{{ videojuego.ID }}</td>
+          <td>{{ videojuego.Nombre }}</td>
+          <td>{{ videojuego['Descripción'] }}</td>
+          <td>{{ videojuego.Lanzamiento }}</td>
+          <td>{{ videojuego.categorias }}</td>
+          <td>{{ videojuego.plataformas }}</td>
+          <td>@if (videojuego.Activo) { Activo } @else { Inactivo }</td>
+          <td>
+            <button type="button" (click)="editarVideojuego(videojuego)"> Editar </button>
+            @if (videojuego.Activo) {
+              <button type="button" (click)="desactivarVideojuego(videojuego.ID)" > Desactivar </button>
+            }
+            @if (!videojuego.Activo) {
+              <button type="button" (click)="activarVideojuego(videojuego.ID)" > Activar </button>
+            }
+          </td>
         </tr>
-
         } @empty {
-
-        <tr>
-            <td colspan="8">No existen videojuegos registrados.</td>
-        </tr>
-
+          <tr>
+            <td colspan="8">No videojuegos.</td>
+          </tr>
         }
     </tbody>
 </table>
-
 }
